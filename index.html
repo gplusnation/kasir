@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#e85d75"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<title>Donat Danish</title>
+<style>
+  :root{
+    --bg:#fff8f3;
+    --surface:#ffffff;
+    --ink:#2d2a32;
+    --muted:#9a93a0;
+    --border:#f1e3db;
+    --primary:#e85d75;
+    --primary-dark:#c7415c;
+    --primary-soft:#fde9ee;
+    --accent:#f6b93b;
+    --success:#2f9e63;
+    --success-soft:#e7f7ee;
+    --danger:#e4483f;
+    --danger-soft:#fdeceb;
+    --info:#3a86c8;
+    --info-soft:#e8f2fb;
+    --radius:16px;
+    --radius-sm:10px;
+    --shadow:0 2px 10px rgba(45,42,50,.07);
+    --shadow-lg:0 14px 32px rgba(45,42,50,.22);
+    --safe-b:env(safe-area-inset-bottom,0px);
+    --safe-t:env(safe-area-inset-top,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,Tahoma,sans-serif;
+    height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+  }
+  img{-webkit-user-drag:none;user-select:none}
+  button{font-family:inherit}
+
+  /* ===== Topbar ===== */
+  .topbar{
+    display:flex;align-items:center;gap:10px;
+    padding:calc(10px + var(--safe-t)) 14px 10px;
+    background:var(--surface);box-shadow:var(--shadow);position:relative;z-index:5;flex:none;
+  }
+  .icon-btn{
+    background:var(--primary-soft);color:var(--primary-dark);border:none;border-radius:12px;
+    width:40px;height:40px;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;
+  }
+  .icon-btn:active{transform:scale(.93)}
+  .brand{flex:1;min-width:0}
+  .brand-name{font-size:17px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-sub{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+  .top-actions-desktop{display:none;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+
+  /* ===== Buttons ===== */
+  .btn{
+    background:var(--primary);color:#fff;border:none;border-radius:12px;padding:11px 16px;
+    font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 2px 8px rgba(232,93,117,.35);
+    transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.outline{background:var(--surface);color:var(--primary-dark);border:2px solid var(--primary-soft);box-shadow:none}
+  .btn.small{padding:7px 11px;font-size:12.5px;border-radius:10px}
+  .btn[disabled],.btn.is-loading{opacity:.65;pointer-events:none}
+  .spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.55);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;flex:none}
+  .btn.outline .spinner{border-color:rgba(199,65,92,.35);border-top-color:var(--primary-dark)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ===== App body / panels ===== */
+  .app-body{flex:1;display:flex;min-height:0;overflow:hidden;background:var(--bg)}
+  .panel{display:none;flex-direction:column;min-width:0;flex:1;min-height:0}
+  .panel.active{display:flex}
+
+  /* Filters */
+  .filters{display:flex;gap:8px;padding:10px 12px;background:var(--surface);border-bottom:1px solid var(--border);flex:none}
+  .search-wrap{flex:1;position:relative;display:flex;align-items:center}
+  .search-icon{position:absolute;left:12px;font-size:14px;opacity:.5;pointer-events:none}
+  #searchBox{padding-left:34px}
+  input[type="text"],input[type="number"],input[type="date"],select{
+    width:100%;padding:11px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);
+    background:var(--surface);color:var(--ink);font-size:14.5px;outline:none;transition:.15s;
+  }
+  input:focus,select:focus{border-color:var(--primary)}
+  select{appearance:none;background:var(--surface) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6"><path d="M0 0l5 6 5-6z" fill="%238a8691"/></svg>') no-repeat right 12px center}
+  .view-toggle{display:flex;background:var(--primary-soft);border-radius:var(--radius-sm);padding:3px;flex:none}
+  .btn-toggle{background:none;border:none;color:var(--primary-dark);width:34px;height:34px;border-radius:8px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .btn-toggle.active{background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+
+  /* Products */
+  #products{flex:1;padding:12px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #products.grid-view{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #products.list-view{display:flex;flex-direction:column;gap:8px}
+
+  .product{position:relative;cursor:pointer;transition:.12s}
+  .product:active{transform:scale(.97)}
+  .product.grid-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px;text-align:center;box-shadow:var(--shadow)}
+  .product.grid-item .thumb{width:100%;height:92px;border-radius:var(--radius-sm);background:var(--primary-soft);overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+  .product.grid-item img{max-width:100%;max-height:100%;object-fit:contain}
+  .product.grid-item .thumb .ph{font-size:28px;opacity:.4}
+  .product.grid-item .name{font-weight:700;font-size:13.5px;margin:2px 0 4px;line-height:1.25;min-height:2.3em}
+  .product.grid-item .price{font-weight:800;color:var(--primary-dark);font-size:14.5px}
+  .product.grid-item .price .orig{display:block;font-weight:500;font-size:11px;color:var(--muted);text-decoration:line-through;opacity:.8}
+  .product.grid-item .meta-row{display:flex;justify-content:center;margin-top:4px}
+
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--primary-soft);color:var(--primary-dark);font-size:10.5px;font-weight:700}
+  .stock-pill{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--success-soft);color:var(--success)}
+  .stock-pill.low{background:#fff3da;color:#b8790a}
+  .stock-pill.out{background:var(--danger-soft);color:var(--danger)}
+
+  .in-cart-badge{
+    position:absolute;top:-6px;right:-6px;background:var(--primary-dark);color:#fff;
+    min-width:22px;height:22px;border-radius:999px;display:flex;align-items:center;justify-content:center;
+    font-size:11.5px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.25);border:2px solid var(--bg);
+  }
+
+  .product.list-item{display:flex;align-items:center;gap:10px;padding:9px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm)}
+  .product.list-item .thumb{width:52px;height:52px;border-radius:10px;background:var(--primary-soft);overflow:hidden;display:flex;align-items:center;justify-content:center;flex:none}
+  .product.list-item img{width:100%;height:100%;object-fit:cover}
+  .product.list-item .thumb .ph{font-size:20px;opacity:.4}
+  .product.list-item .body{flex:1;min-width:0}
+  .product.list-item .name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .product.list-item .sub{display:flex;gap:6px;align-items:center;margin-top:3px}
+  .product.list-item .price{font-weight:800;color:var(--primary-dark);font-size:14px;flex:none;text-align:right}
+
+  .product.disabled{opacity:.5;pointer-events:none}
+
+  .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:40px 20px;color:var(--muted);text-align:center}
+
+  /* ===== Cart panel ===== */
+  #panelCart{background:var(--bg)}
+  .cart-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px}
+  .cart-empty{display:none;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;color:var(--muted);text-align:center;padding:20px}
+  .cart-empty-icon{font-size:40px;opacity:.5}
+  .cart-items{display:flex;flex-direction:column;gap:8px}
+  .cart-item{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px}
+  .ci-info{flex:1;min-width:0}
+  .ci-name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ci-discount{font-size:11px;color:var(--muted);text-decoration:line-through}
+  .ci-price{font-size:12px;color:var(--muted);margin-top:2px}
+  .ci-qty{display:flex;align-items:center;gap:8px;flex:none}
+  .qtyBtn{width:30px;height:30px;border:none;border-radius:50%;background:var(--primary-soft);color:var(--primary-dark);font-weight:800;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+  .qtyBtn:active{transform:scale(.9)}
+  .qty-val{min-width:18px;text-align:center;font-weight:700;font-size:14px}
+  .ci-sub{flex:none;width:86px;text-align:right;font-weight:800;font-size:13.5px}
+
+  .checkout-bar{flex:none;background:var(--surface);border-top:1px solid var(--border);padding:12px 14px calc(14px + var(--safe-b));box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+  .checkout-total{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .checkout-total span{font-size:13px;color:var(--muted);font-weight:600}
+  .checkout-total b{font-size:20px;color:var(--primary-dark);font-weight:800}
+  .checkout-row{display:flex;gap:10px;margin-bottom:8px}
+  .pay-input-wrap{flex:1;min-width:0}
+  .pay-input-wrap label{font-size:11.5px;color:var(--muted);font-weight:700;display:block;margin-bottom:4px}
+  .method-pills{display:flex;gap:6px;flex:none;align-items:flex-end}
+  .pill-btn{background:var(--surface);border:1.5px solid var(--border);color:var(--muted);border-radius:var(--radius-sm);padding:10px 12px;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap}
+  .pill-btn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+  .change-info{font-weight:800;font-size:13.5px;min-height:18px;margin-bottom:6px}
+  .change-info.ok{color:var(--success)}
+  .change-info.bad{color:var(--danger)}
+  .checkout-actions{display:flex;gap:10px}
+  .checkout-actions .btn-pay{flex:1}
+  .checkout-actions .btn.outline{flex:none}
+
+  /* ===== Bottom nav (mobile) ===== */
+  .bottom-nav{display:flex;background:var(--surface);border-top:1px solid var(--border);flex:none;padding-bottom:var(--safe-b);box-shadow:0 -2px 10px rgba(0,0,0,.06);z-index:6}
+  .nav-btn{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 8px;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;position:relative}
+  .nav-icon{font-size:19px;line-height:1}
+  .nav-btn.active{color:var(--primary-dark)}
+  .nav-badge{position:absolute;top:2px;right:calc(50% - 26px);background:var(--primary);color:#fff;font-size:10px;font-weight:800;min-width:16px;height:16px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+  .nav-badge.pulse{animation:badgePulse .35s ease}
+  @keyframes badgePulse{0%{transform:scale(1)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
+
+  /* ===== Action sheet (mobile menu) ===== */
+  .sheet-overlay{position:fixed;inset:0;background:rgba(30,25,30,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:29}
+  .sheet-overlay.show{opacity:1;pointer-events:auto}
+  .action-sheet{
+    position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-radius:20px 20px 0 0;
+    padding:8px 10px calc(14px + var(--safe-b));box-shadow:var(--shadow-lg);z-index:30;
+    transform:translateY(100%);transition:transform .25s cubic-bezier(.22,.9,.32,1);max-height:82vh;overflow-y:auto;
+  }
+  .action-sheet.show{transform:translateY(0)}
+  .sheet-handle{width:36px;height:4px;background:var(--border);border-radius:99px;margin:6px auto 10px}
+  .sheet-item{width:100%;display:flex;align-items:center;gap:12px;background:none;border:none;text-align:left;padding:13px 10px;font-size:15px;font-weight:600;color:var(--ink);border-radius:12px;cursor:pointer}
+  .sheet-item:active{background:var(--primary-soft)}
+  .sheet-item span:first-child{font-size:18px;width:22px;text-align:center}
+  .sheet-divider{height:1px;background:var(--border);margin:6px 4px}
+
+  /* ===== Modal ===== */
+  .modal{display:none;position:fixed;inset:0;background:rgba(30,25,30,.45);justify-content:center;align-items:flex-end;padding:0;z-index:40}
+  .modal.show{display:flex}
+  .modal .box{background:var(--surface);border-radius:22px 22px 0 0;max-width:820px;width:100%;max-height:92vh;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);animation:sheetUp .22s ease}
+  @keyframes sheetUp{from{transform:translateY(24px);opacity:.4}to{transform:translateY(0);opacity:1}}
+  .modal .box .hd{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 12px;flex:none}
+  .modal .box .hd .ttl{font-weight:800;color:var(--ink);font-size:17px}
+  .modal .box .bd{padding:0 18px calc(18px + var(--safe-b));overflow:auto}
+  .close{cursor:pointer;font-weight:700;color:var(--muted);width:30px;height:30px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:18px}
+
+  @media (min-width:640px){
+    .modal{align-items:center;padding:16px}
+    .modal .box{border-radius:20px;max-height:86vh}
+  }
+
+  .field{margin-bottom:10px}
+  .field label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
+  .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin:14px 0 6px;position:sticky;bottom:0;background:var(--surface);padding-top:4px}
+  .modal-actions .btn{flex:1}
+  @media (min-width:480px){.modal-actions .btn{flex:none}}
+  .modal-divider{border:none;border-top:1px solid var(--border);margin:14px 0}
+  .modal-subtitle{font-weight:800;font-size:13.5px;color:var(--ink);margin-bottom:8px}
+
+  .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-sm)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+  th{background:var(--primary-soft);color:var(--primary-dark);font-size:11.5px;text-transform:uppercase;letter-spacing:.02em}
+  tr:last-child td{border-bottom:none}
+  .t-center{text-align:center}
+  .t-right{text-align:right}
+  .muted{color:var(--muted)}
+
+  .summary-chips{display:flex;gap:10px;margin:12px 0}
+  .chip{flex:1;background:var(--primary-soft);border-radius:var(--radius-sm);padding:10px;text-align:center;font-size:12px;color:var(--primary-dark);font-weight:600}
+  .chip b{display:block;font-size:15px;margin-top:2px}
+
+  .receipt-success{text-align:center;padding:10px 0 4px}
+  .ok-badge{width:54px;height:54px;border-radius:50%;background:var(--success-soft);color:var(--success);font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+  .receipt-lines{background:var(--bg);border-radius:var(--radius-sm);padding:4px 12px;margin:10px 0}
+  .rline{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:13.5px;border-bottom:1px dashed var(--border)}
+  .rline:last-child{border-bottom:none}
+  .rline span{color:var(--muted)}
+  .rline b{font-weight:800}
+  .rline.sub{padding:0 0 7px;font-size:11.5px;color:var(--muted)}
+  .rline.sub span{color:var(--muted);font-style:italic}
+  .rline.total{border-top:2px solid var(--border);margin-top:2px;padding-top:9px}
+  .rline.total b{color:var(--primary-dark);font-size:16px}
+
+  label.inline{margin-right:12px;cursor:pointer;font-size:13.5px}
+
+  /* ===== Toasts ===== */
+  .toast-stack{position:fixed;top:calc(10px + var(--safe-t));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:60;width:calc(100% - 24px);max-width:420px;pointer-events:none}
+  .toast{
+    display:flex;align-items:flex-start;gap:9px;background:var(--surface);border-radius:14px;padding:12px 14px;
+    box-shadow:var(--shadow-lg);font-size:13.5px;font-weight:600;opacity:0;transform:translateY(-14px);transition:.22s;
+    border-left:4px solid var(--info);pointer-events:auto;
+  }
+  .toast.show{opacity:1;transform:translateY(0)}
+  .toast-success{border-left-color:var(--success)}
+  .toast-error{border-left-color:var(--danger)}
+  .toast-icon{flex:none;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;background:var(--info)}
+  .toast-success .toast-icon{background:var(--success)}
+  .toast-error .toast-icon{background:var(--danger)}
+  .toast-msg{flex:1;line-height:1.35}
+
+  /* ===== Confirm dialog ===== */
+  .confirm-overlay{position:fixed;inset:0;background:rgba(30,25,30,.45);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .18s;z-index:70;padding:16px}
+  .confirm-overlay.show{opacity:1;pointer-events:auto}
+  .confirm-box{background:var(--surface);border-radius:18px;padding:20px;max-width:340px;width:100%;box-shadow:var(--shadow-lg);text-align:center}
+  .confirm-box p{margin:0 0 16px;font-size:14.5px;font-weight:600;color:var(--ink)}
+  .confirm-actions{display:flex;gap:10px}
+  .confirm-actions .btn{flex:1}
+
+  /* ===== Desktop / tablet landscape (>=901px): tampilan berdampingan ===== */
+  @media (min-width:901px){
+    .icon-btn.menu-btn{display:none}
+    .top-actions-desktop{display:flex}
+    .app-body{flex-direction:row}
+    .panel{display:flex !important}
+    #panelProducts{flex:1.05;border-right:1px solid var(--border)}
+    #panelCart{flex:1;max-width:460px}
+    .bottom-nav{display:none}
+    #products.grid-view{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .toast-stack{top:16px}
+  }
+  @media (min-width:1180px){
+    #products.grid-view{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+</style>
+</head>
+<body>
+
+  <header class="topbar">
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+    <div class="brand">
+      <div class="brand-name">🍩 Donat Danish</div>
+      <div class="brand-sub">Takengon</div>
+    </div>
+    <div class="top-actions-desktop">
+      <button class="btn outline small" data-action="historyBtn">Riwayat</button>
+      <button class="btn outline small" data-action="categoryReportBtn">Kategori</button>
+      <button class="btn outline small" data-action="stockInBtn">Barang Masuk</button>
+      <button class="btn outline small" data-action="productEditBtn">Produk</button>
+      <button class="btn outline small" data-action="cashflowBtn">Kas Masuk/Keluar</button>
+      <button class="btn outline small" data-action="kasAwalBtn">Kas Awal</button>
+      <button class="btn outline small" data-action="tutupKasBtn">Tutup Kas</button>
+    </div>
+  </header>
+
+  <main class="app-body">
+    <section id="panelProducts" class="panel active">
+      <div class="filters">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchBox" placeholder="Cari produk atau kode...">
+        </div>
+        <select id="categoryFilter"><option value="">Semua Kategori</option></select>
+        <div class="view-toggle">
+          <button class="btn-toggle active" id="gridBtn" title="Tampilan Grid">▦</button>
+          <button class="btn-toggle" id="listBtn" title="Tampilan Daftar">☰</button>
+        </div>
+      </div>
+      <div id="products" class="grid-view"></div>
+    </section>
+
+    <section id="panelCart" class="panel">
+      <div class="cart-scroll" id="cartScroll">
+        <div class="cart-empty" id="cartEmpty">
+          <div class="cart-empty-icon">🛒</div>
+          <p>Keranjang masih kosong<br><small>Pilih produk dari tab Produk</small></p>
+        </div>
+        <div id="cartList" class="cart-items"></div>
+      </div>
+      <div class="checkout-bar">
+        <div class="checkout-total">
+          <span>Total Belanja</span>
+          <b id="total">Rp 0</b>
+        </div>
+        <div class="checkout-row">
+          <div class="pay-input-wrap">
+            <label>Nominal Bayar</label>
+            <input type="number" id="payInput" placeholder="0" min="0" step="1" inputmode="numeric">
+          </div>
+          <div class="method-pills">
+            <button type="button" class="pill-btn active" data-method="Tunai">💵 Tunai</button>
+            <button type="button" class="pill-btn" data-method="Transfer">🏦 Transfer</button>
+          </div>
+        </div>
+        <div id="changeInfo" class="change-info"></div>
+        <div class="checkout-actions">
+          <button class="btn outline" id="resetBtn">Reset</button>
+          <button class="btn btn-pay" id="payBtn">Bayar Sekarang</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-btn active" data-panel="panelProducts"><span class="nav-icon">🧁</span><span>Produk</span></button>
+    <button class="nav-btn" data-panel="panelCart">
+      <span class="nav-icon">🛒</span><span>Keranjang</span>
+      <span class="nav-badge" id="navCartBadge" style="display:none">0</span>
+    </button>
+  </nav>
+
+  <div class="sheet-overlay" id="menuOverlay"></div>
+  <div class="action-sheet" id="menuSheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-item" data-action="historyBtn"><span>📜</span> Riwayat Transaksi</button>
+    <button class="sheet-item" data-action="categoryReportBtn"><span>📊</span> Laporan Kategori</button>
+    <button class="sheet-item" data-action="stockInBtn"><span>📦</span> Barang Masuk</button>
+    <button class="sheet-item" data-action="productEditBtn"><span>🧁</span> Kelola Produk</button>
+    <button class="sheet-item" data-action="cashflowBtn"><span>💵</span> Penerimaan / Pengeluaran</button>
+    <div class="sheet-divider"></div>
+    <button class="sheet-item" data-action="kasAwalBtn"><span>🔓</span> Kas Awal</button>
+    <button class="sheet-item" data-action="tutupKasBtn"><span>🔒</span> Tutup Kas</button>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="box">
+      <div class="hd">
+        <div class="ttl" id="modalTitle">Info</div>
+        <div class="close" id="modalClose">×</div>
+      </div>
+      <div class="bd" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <div class="confirm-overlay" id="confirmOverlay">
+    <div class="confirm-box">
+      <p id="confirmMsg"></p>
+      <div class="confirm-actions">
+        <button class="btn outline" id="confirmNo">Batal</button>
+        <button class="btn" id="confirmYes">Ya</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ====== KONFIGURASI API ======
+  // Tempel URL Web App Google Apps Script (hasil Deploy > New deployment > Web app),
+  // yang diakhiri "/exec". Spreadsheet tetap jadi database, diakses lewat API ini.
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzBnXXCDpciJz67vGq0ZbcL7dFf7kkbkkf1lsM0brgjnwBLhHr5l4GKSaFFpOoDKyA_Vg/exec';
+
+  async function apiCall(action, payload = {}) {
+    if (!API_URL || API_URL.indexOf('PASTE_URL') !== -1) {
+      throw new Error('API_URL belum diisi. Lihat komentar KONFIGURASI API di atas.');
+    }
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action, payload })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Terjadi kesalahan pada server.');
+    return json.data;
+  }
+
+  // ====== State ======
+  let PRODUCTS = [];
+  let CART = [];
+  let VIEW_MODE = 'grid';
+  let LAST_PAY = null;
+  let LAST_TRX_DETAIL = null;
+  let LAST_TUTUP = null;
+
+  // ====== Utils ======
+  const el = sel => document.querySelector(sel);
+  const rupiah = n => 'Rp ' + (Number(n)||0).toLocaleString('id-ID');
+  const nowStr = ()=>{const d=new Date(), p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`};
+
+  // ====== Toast (notifikasi non-blocking) ======
+  function toast(msg, type='info', duration=3200){
+    const stack = el('#toastStack');
+    const t = document.createElement('div');
+    t.className = `toast toast-${type}`;
+    const icon = type==='success' ? '✓' : (type==='error' ? '✕' : 'i');
+    t.innerHTML = `<span class="toast-icon">${icon}</span><span class="toast-msg">${msg}</span>`;
+    stack.appendChild(t);
+    requestAnimationFrame(()=> t.classList.add('show'));
+    setTimeout(()=>{
+      t.classList.remove('show');
+      setTimeout(()=> t.remove(), 250);
+    }, duration);
+  }
+
+  // ====== Confirm dialog kustom (ganti window.confirm) ======
+  function showConfirm(message, okText='Ya', cancelText='Batal'){
+    return new Promise(resolve=>{
+      el('#confirmMsg').textContent = message;
+      const overlay = el('#confirmOverlay');
+      const yes = el('#confirmYes'), no = el('#confirmNo');
+      yes.textContent = okText; no.textContent = cancelText;
+      overlay.classList.add('show');
+      function cleanup(result){
+        overlay.classList.remove('show');
+        yes.removeEventListener('click', onYes);
+        no.removeEventListener('click', onNo);
+        resolve(result);
+      }
+      function onYes(){ cleanup(true); }
+      function onNo(){ cleanup(false); }
+      yes.addEventListener('click', onYes);
+      no.addEventListener('click', onNo);
+    });
+  }
+
+  // ====== Modal umum ======
+  function openModal(title, html){
+    el('#modalTitle').textContent = title || 'Info';
+    el('#modalBody').innerHTML = html || '';
+    el('#modal').classList.add('show');
+  }
+  function closeModal(){ el('#modal').classList.remove('show'); }
+  el('#modalClose').addEventListener('click', closeModal);
+  window.addEventListener('keydown', e => { if(e.key==='Escape'){ closeModal(); closeMenu(); } });
+
+  // ====== Kunci tombol saat memproses (cegah kirim dua kali) ======
+  async function runLocked(btn, task){
+    if (!btn || btn.disabled) return;
+    const prevHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.classList.add('is-loading');
+    btn.innerHTML = '<span class="spinner"></span> Memproses...';
+    try{
+      await task();
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove('is-loading');
+      btn.innerHTML = prevHtml;
+    }
+  }
+
+  // ====== Menu aksi (sheet di mobile, tombol inline di desktop) ======
+  function closeMenu(){
+    el('#menuOverlay').classList.remove('show');
+    el('#menuSheet').classList.remove('show');
+  }
+  el('#menuBtn').addEventListener('click', ()=>{
+    el('#menuOverlay').classList.add('show');
+    el('#menuSheet').classList.add('show');
+  });
+  el('#menuOverlay').addEventListener('click', closeMenu);
+
+  const ACTIONS = {
+    historyBtn: openHistory,
+    categoryReportBtn: openCategoryReport,
+    stockInBtn: openStockIn,
+    productEditBtn: openProductEdit,
+    cashflowBtn: openCashflow,
+    kasAwalBtn: openKasAwal,
+    tutupKasBtn: openTutupKas,
+  };
+  document.addEventListener('click', e=>{
+    if (e.target && e.target.id === 'retryLoad') { loadProducts(); return; }
+    const b = e.target.closest('[data-action]');
+    if (!b) return;
+    closeMenu();
+    const fn = ACTIONS[b.dataset.action];
+    if (fn) fn();
+  });
+
+  // ====== Navigasi panel (tab mobile) ======
+  function switchPanel(id){
+    document.querySelectorAll('.panel').forEach(p=> p.classList.toggle('active', p.id===id));
+    document.querySelectorAll('.nav-btn').forEach(b=> b.classList.toggle('active', b.dataset.panel===id));
+  }
+  el('#bottomNav').addEventListener('click', e=>{
+    const btn = e.target.closest('.nav-btn'); if(!btn) return;
+    switchPanel(btn.dataset.panel);
+  });
+
+  // ====== Metode pembayaran (pill) ======
+  document.querySelectorAll('.pill-btn').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      document.querySelectorAll('.pill-btn').forEach(x=> x.classList.remove('active'));
+      b.classList.add('active');
+    });
+  });
+  const getPayMethod = () => document.querySelector('.pill-btn.active')?.dataset.method || 'Tunai';
+
+  // ====== Load produk ======
+  function loadProducts(){
+    return apiCall('getProducts').then(list=>{
+      PRODUCTS = list;
+      renderCategoryFilter();
+      renderProducts();
+    }).catch(err=>{
+      toast(err.message || String(err), 'error', 5000);
+      el('#products').innerHTML = `<div class="empty-state"><div style="font-size:34px">🍩</div><p>Gagal memuat produk.</p><button class="btn small" id="retryLoad">Coba Lagi</button></div>`;
+    });
+  }
+  function renderCategoryFilter(){
+    const cats = [...new Set(PRODUCTS.map(p=>p.category).filter(Boolean))].sort();
+    const sel = el('#categoryFilter');
+    sel.innerHTML = '<option value="">Semua Kategori</option>' + cats.map(c=>`<option>${c}</option>`).join('');
+  }
+  function renderProducts(){
+    const box = el('#products');
+    const q = (el('#searchBox').value || '').toLowerCase();
+    const cat = el('#categoryFilter').value || '';
+    box.classList.toggle('list-view', VIEW_MODE==='list');
+    box.classList.toggle('grid-view', VIEW_MODE==='grid');
+    el('#gridBtn').classList.toggle('active', VIEW_MODE==='grid');
+    el('#listBtn').classList.toggle('active', VIEW_MODE==='list');
+
+    const filtered = PRODUCTS.filter(p=>{
+      const okQ = p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q);
+      const okC = !cat || p.category === cat;
+      return okQ && okC;
+    });
+
+    if (!filtered.length){
+      box.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div style="font-size:34px">🔍</div><p>Produk tidak ditemukan</p></div>`;
+      return;
+    }
+
+    box.innerHTML = filtered.map(p=>{
+      const disabled = p.stock <= 0;
+      const inCart = (CART.find(x=>x.code===p.code)||{}).qty || 0;
+      const stockBadge = disabled
+        ? `<span class="stock-pill out">Habis</span>`
+        : (p.stock <= 5 ? `<span class="stock-pill low">Sisa ${p.stock}</span>` : `<span class="stock-pill">Stok ${p.stock}</span>`);
+      const cartBadge = inCart>0 ? `<span class="in-cart-badge">${inCart}</span>` : '';
+      const thumb = p.image
+        ? `<img src="${p.image}" alt="" loading="lazy">`
+        : `<span class="ph">🍩</span>`;
+
+      if (VIEW_MODE === 'grid'){
+        return `<div class="product grid-item ${disabled?'disabled':''}" data-code="${p.code}">
+          ${cartBadge}
+          <div class="thumb">${thumb}</div>
+          <div class="name">${p.name}</div>
+          <div class="price">${rupiah(p.price_eff)}
+            ${p.discount ? `<span class="orig">${rupiah(p.price)}</span>` : ''}
+          </div>
+          <div class="meta-row">${stockBadge}</div>
+        </div>`;
+      }
+      return `<div class="product list-item ${disabled?'disabled':''}" data-code="${p.code}">
+        ${cartBadge}
+        <div class="thumb">${thumb}</div>
+        <div class="body">
+          <div class="name">${p.name}</div>
+          <div class="sub">${stockBadge}${p.category?`<span class="pill">${p.category}</span>`:''}</div>
+        </div>
+        <div class="price">${rupiah(p.price_eff)}</div>
+      </div>`;
+    }).join('');
+  }
+  el('#products').addEventListener('click', e=>{
+    const card = e.target.closest('.product'); if(!card) return;
+    addToCart(card.dataset.code);
+  });
+  el('#searchBox').addEventListener('input', renderProducts);
+  el('#categoryFilter').addEventListener('change', renderProducts);
+  el('#gridBtn').addEventListener('click', ()=>{ VIEW_MODE='grid'; renderProducts(); });
+  el('#listBtn').addEventListener('click', ()=>{ VIEW_MODE='list'; renderProducts(); });
+
+  // ====== Keranjang ======
+  function addToCart(code){
+    const p = PRODUCTS.find(x=>x.code===code);
+    if(!p) return;
+    const inCart = CART.find(x=>x.code===code);
+    const qtyInCart = inCart ? inCart.qty : 0;
+    if (qtyInCart >= p.stock) { toast(`Stok ${p.name} tersisa ${p.stock}`, 'error'); return; }
+    if (inCart) inCart.qty++;
+    else CART.push({ code:p.code, name:p.name, category:p.category, cost:p.cost, price:p.price, discount:p.discount, price_eff:p.price_eff, qty:1 });
+    renderProducts();
+    renderCart();
+  }
+  function changeQty(index, delta){
+    CART[index].qty += delta;
+    if (CART[index].qty <= 0) CART.splice(index,1);
+    renderProducts();
+    renderCart();
+  }
+  function renderCart(){
+    const list = el('#cartList');
+    let total = 0;
+    list.innerHTML = CART.map((it,i)=>{
+      const sub = it.qty * it.price_eff;
+      total += sub;
+      return `<div class="cart-item">
+        <div class="ci-info">
+          <div class="ci-name">${it.name}</div>
+          ${it.discount ? `<div class="ci-discount">${rupiah(it.price)} → -${rupiah(it.discount)}</div>` : ''}
+          <div class="ci-price">${rupiah(it.price_eff)} / pcs</div>
+        </div>
+        <div class="ci-qty">
+          <button class="qtyBtn" data-i="${i}" data-d="-1">−</button>
+          <span class="qty-val">${it.qty}</span>
+          <button class="qtyBtn" data-i="${i}" data-d="1">+</button>
+        </div>
+        <div class="ci-sub">${rupiah(sub)}</div>
+      </div>`;
+    }).join('');
+    el('#cartEmpty').style.display = CART.length ? 'none' : 'flex';
+    el('#total').textContent = rupiah(total);
+    updateChangeInfo();
+    updateCartBadge();
+  }
+  el('#cartList').addEventListener('click', e=>{
+    const b = e.target.closest('.qtyBtn'); if(!b) return;
+    changeQty(Number(b.dataset.i), Number(b.dataset.d));
+  });
+  function updateCartBadge(){
+    const badge = el('#navCartBadge');
+    const count = CART.reduce((s,it)=>s+it.qty,0);
+    if (count > 0){
+      badge.style.display = 'flex';
+      badge.textContent = count;
+      badge.classList.remove('pulse'); void badge.offsetWidth; badge.classList.add('pulse');
+    } else {
+      badge.style.display = 'none';
+    }
+  }
+  const getCartTotal = () => CART.reduce((s,it)=> s + it.qty*it.price_eff, 0);
+
+  function updateChangeInfo(){
+    const info = el('#changeInfo');
+    const bayar = Number(el('#payInput').value || 0);
+    const total = getCartTotal();
+    info.classList.remove('ok','bad');
+    if (total <= 0) { info.textContent=''; return; }
+    if (bayar < 0) { info.classList.add('bad'); info.textContent='Nominal tidak valid'; return; }
+    const sisa = bayar - total;
+    info.classList.add(sisa>=0 ? 'ok' : 'bad');
+    info.textContent = sisa>=0 ? ('Kembalian: ' + rupiah(sisa)) : ('Kurang: ' + rupiah(Math.abs(sisa)));
+  }
+  el('#payInput').addEventListener('input', updateChangeInfo);
+
+  // ====== Reset ======
+  el('#resetBtn').addEventListener('click', async ()=>{
+    if (CART.length===0) return;
+    const ok = await showConfirm('Kosongkan semua item di keranjang?');
+    if (ok) { CART=[]; renderProducts(); renderCart(); el('#payInput').value=''; updateChangeInfo(); }
+  });
+
+  // ====== Bayar ======
+  el('#payBtn').addEventListener('click', ()=> runLocked(el('#payBtn'), doPay));
+  async function doPay(){
+    if (CART.length===0) { toast('Keranjang masih kosong', 'error'); return; }
+    const bayar = Number(el('#payInput').value || 0);
+    const total = getCartTotal();
+    if (bayar < 0) { toast('Nominal bayar tidak boleh negatif', 'error'); return; }
+    if (bayar < total) { toast(`Nominal bayar kurang dari total (${rupiah(total)})`, 'error'); return; }
+
+    const method = getPayMethod();
+    const payload = CART.map(it=>({code:it.code,name:it.name,category:it.category,cost:it.cost,price:it.price,discount:it.discount,price_eff:it.price_eff,qty:it.qty}));
+    try{
+      const res = await apiCall('addTransaction', { items: payload, bayar, method });
+      LAST_PAY = { ...res, items: payload };
+      showPaySuccess(res);
+    }catch(err){
+      toast(err.message || String(err), 'error');
+    }
+  }
+  function showPaySuccess(res){
+    openModal('Pembayaran Berhasil', `
+      <div class="receipt-success">
+        <div class="ok-badge">✓</div>
+        <p>Transaksi <b>${res.id}</b> tersimpan</p>
+      </div>
+      <div class="receipt-lines">
+        <div class="rline"><span>Metode</span><b>${res.method}</b></div>
+        <div class="rline"><span>Total</span><b>${rupiah(res.total)}</b></div>
+        <div class="rline"><span>Dibayar</span><b>${rupiah(res.bayar)}</b></div>
+        <div class="rline total"><span>Kembalian</span><b>${rupiah(res.change)}</b></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn outline" id="skipPrintBtn">Selesai</button>
+        <button class="btn" id="doPrintBtn">🖨️ Cetak Struk</button>
+      </div>
+    `);
+  }
+  function afterPaySuccess(){
+    CART = []; renderProducts(); renderCart(); el('#payInput').value=''; updateChangeInfo();
+    loadProducts();
+    switchPanel('panelProducts');
+  }
+
+  // ====== Kas Awal ======
+  function openKasAwal(){
+    openModal('Kas Awal', `
+      <div class="field"><label>Password (HHMMDD)</label><input type="text" id="kaPass" inputmode="numeric" placeholder="Contoh: 143012"></div>
+      <div class="field"><label>Nominal Kas Awal</label><input type="number" id="kaSaldo" min="0" step="1" placeholder="0"></div>
+      <div class="modal-actions">
+        <button class="btn outline" id="kaCancel">Batal</button>
+        <button class="btn" id="kaSave">Simpan</button>
+      </div>
+    `);
+  }
+  async function saveKasAwal(){
+    const pw = el('#kaPass').value.trim();
+    const saldo = Number(el('#kaSaldo').value || 0);
+    if (!pw) { toast('Password wajib diisi', 'error'); return; }
+    try{
+      const res = await apiCall('kasAwal', { pw, saldo });
+      if (!res.ok) { toast(res.error || 'Gagal set kas awal', 'error'); return; }
+      closeModal();
+      toast(`Kas awal diset: ${rupiah(res.opening)}`, 'success');
+    }catch(err){ toast(err.message || String(err), 'error'); }
+  }
+
+  // ====== Tutup Kas ======
+  function openTutupKas(){
+    openModal('Tutup Kas', `
+      <div class="field"><label>Password (HHMMDD)</label><input type="text" id="tkPass" inputmode="numeric" placeholder="Contoh: 143012"></div>
+      <div class="modal-actions">
+        <button class="btn outline" id="tkCancel">Batal</button>
+        <button class="btn" id="tkConfirm">Tutup Kas</button>
+      </div>
+    `);
+  }
+  async function doTutupKas(){
+    const pw = el('#tkPass').value.trim();
+    if (!pw) { toast('Password wajib diisi', 'error'); return; }
+    try{
+      const res = await apiCall('tutupKas', { pw });
+      if (!res.ok) { toast(res.error || 'Gagal tutup kas', 'error'); return; }
+      LAST_TUTUP = res;
+      showTutupKasResult(res);
+    }catch(err){ toast(err.message || String(err), 'error'); }
+  }
+  function showTutupKasResult(res){
+    openModal('Laporan Tutup Kas', `
+      <div class="receipt-lines">
+        <div class="rline"><span>Kas Awal</span><b>${rupiah(res.opening)}</b></div>
+        <div class="rline"><span>Penjualan Tunai</span><b>${rupiah(res.cashSales)}</b></div>
+        <div class="rline"><span>Penjualan Transfer</span><b>${rupiah(res.transferSales)}</b></div>
+        <div class="rline"><span>Penerimaan Tunai</span><b>${rupiah(res.cashInflow)}</b></div>
+        <div class="rline"><span>Pengeluaran Tunai</span><b>${rupiah(res.cashOutflow)}</b></div>
+        <div class="rline total"><span>Kas Akhir (fisik)</span><b>${rupiah(res.closing)}</b></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn outline" id="tkClose">Tutup</button>
+        <button class="btn" id="tkPrint">🖨️ Cetak Laporan</button>
+      </div>
+    `);
+  }
+
+  // ====== Riwayat Transaksi ======
+  async function openHistory(){
+    openModal('Riwayat Transaksi', `<p class="t-center muted">Memuat...</p>`);
+    try{
+      const list = await apiCall('getTodayTransactions');
+      let totalCash=0, totalTransfer=0;
+      list.forEach(t=>{ if(t.method==='Tunai') totalCash+=t.total; else if(t.method==='Transfer') totalTransfer+=t.total; });
+      let rows = list.map((t,i)=>`
+        <tr><td>${i+1}</td><td>${t.time}</td><td>${t.id}</td><td class="t-right">${rupiah(t.total)}</td><td>${t.method}</td>
+        <td><button class="btn small btn-reprint" data-id="${t.id}">Detail</button></td></tr>`).join('');
+      if (!rows) rows = `<tr><td colspan="6" class="t-center">Belum ada transaksi hari ini</td></tr>`;
+      openModal('Riwayat Transaksi', `
+        <div class="summary-chips">
+          <div class="chip">Tunai<b>${rupiah(totalCash)}</b></div>
+          <div class="chip">Transfer<b>${rupiah(totalTransfer)}</b></div>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>No</th><th>Waktu</th><th>ID</th><th>Total</th><th>Metode</th><th>Aksi</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div>
+      `);
+    }catch(err){
+      openModal('Riwayat Transaksi', `<p class="t-center">${err.message||err}</p>`);
+    }
+  }
+  async function openTransactionDetail(id){
+    try{
+      const trx = await apiCall('getTransactionById', { id });
+      if (!trx) { toast('Transaksi tidak ditemukan', 'error'); return; }
+      LAST_TRX_DETAIL = trx;
+      const lines = trx.items.map(it=>{
+        const sub = it.price_eff * it.qty;
+        let l = `<div class="rline"><span>${it.name} ×${it.qty}</span><b>${rupiah(sub)}</b></div>`;
+        if ((it.discount||0) > 0) l += `<div class="rline sub"><span>Harga ${rupiah(it.price)} − diskon ${rupiah(it.discount)}</span></div>`;
+        return l;
+      }).join('');
+      openModal('Detail Transaksi', `
+        <div class="receipt-lines">
+          <div class="rline"><span>ID</span><b>${trx.id}</b></div>
+          <div class="rline"><span>Waktu</span><b>${trx.time}</b></div>
+          <div class="rline"><span>Metode</span><b>${trx.method}</b></div>
+        </div>
+        <hr class="modal-divider">
+        ${lines}
+        <hr class="modal-divider">
+        <div class="receipt-lines">
+          <div class="rline total"><span>Total</span><b>${rupiah(trx.total)}</b></div>
+          <div class="rline"><span>Dibayar</span><b>${rupiah(trx.paid)}</b></div>
+          <div class="rline"><span>Kembalian</span><b>${rupiah(trx.change)}</b></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn outline" id="printAgain">🖨️ Cetak Ulang</button>
+        </div>
+      `);
+    }catch(err){ toast(err.message || String(err), 'error'); }
+  }
+
+  // ====== Barang Masuk ======
+  function openStockIn(){
+    openModal('Barang Masuk', `
+      <div class="field-grid">
+        <div class="field"><label>Password (HHMMSS)</label><input type="text" id="siPass" inputmode="numeric" placeholder="Contoh: 142208"></div>
+        <div class="field"><label>Kode Produk</label><input type="text" id="siCode" placeholder="Mis. P001"></div>
+        <div class="field"><label>Qty Masuk</label><input type="number" id="siQty" min="1" step="1" value="1"></div>
+        <div class="field"><label>Catatan (opsional)</label><input type="text" id="siNote" placeholder="No. faktur / pemasok"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn outline" id="siCancel">Batal</button>
+        <button class="btn" id="siSave">Simpan</button>
+      </div>
+    `);
+  }
+  async function saveStockIn(){
+    const pw = el('#siPass').value || '';
+    const code = (el('#siCode').value || '').trim();
+    const qty = Number(el('#siQty').value || 0);
+    const note = el('#siNote').value || '';
+    if (!pw) { toast('Password wajib diisi', 'error'); return; }
+    if (!code) { toast('Kode produk wajib diisi', 'error'); return; }
+    if (!(qty > 0)) { toast('Qty harus lebih dari 0', 'error'); return; }
+    try{
+      const res = await apiCall('stockIn', { pw, code, qty, note });
+      closeModal();
+      toast(`${res.code} - ${res.name}: +${res.qty} (stok kini ${res.stock})`, 'success');
+      loadProducts();
+    }catch(err){ toast(err.message || String(err), 'error'); }
+  }
+
+  // ====== Kelola Produk ======
+  function openProductEdit(){ renderProductEditModal(); }
+  function productFormHtml(p={}){
+    return `
+      <div class="field-grid">
+        <div class="field"><label>Kode</label><input type="text" id="pCode" value="${p.code||''}" placeholder="Wajib unik" ${p.code?'disabled':''}></div>
+        <div class="field"><label>Nama</label><input type="text" id="pName" value="${p.name||''}"></div>
+        <div class="field"><label>Kategori</label><input type="text" id="pCategory" value="${p.category||''}"></div>
+        <div class="field"><label>Gambar (URL)</label><input type="text" id="pImage" value="${p.image||''}"></div>
+        <div class="field"><label>Harga Modal</label><input type="number" id="pCost" min="0" value="${p.cost||0}"></div>
+        <div class="field"><label>Harga Jual</label><input type="number" id="pPrice" min="0" value="${p.price||0}"></div>
+        <div class="field"><label>Diskon</label><input type="number" id="pDiscount" min="0" value="${p.discount||0}"></div>
+        <div class="field"><label>Stok</label><input type="number" id="pStock" min="0" value="${p.stock||0}"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn outline" id="pCancel">Batal</button>
+        <button class="btn" id="pSave">Simpan</button>
+      </div>
+    `;
+  }
+  function productTableHtml(){
+    return `
+      <hr class="modal-divider">
+      <div class="modal-subtitle">Daftar Produk</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr></thead>
+        <tbody>
+          ${PRODUCTS.map(x=>`
+            <tr>
+              <td>${x.code}</td><td>${x.name}</td><td>${x.category||'-'}</td>
+              <td class="t-right">${rupiah(x.price)}</td><td>${x.stock}</td>
+              <td><button class="btn small p-edit" data-code="${x.code}">Edit</button></td>
+            </tr>`).join('')}
+        </tbody>
+      </table></div>
+    `;
+  }
+  function renderProductEditModal(prefill){
+    openModal('Kelola Produk', productFormHtml(prefill||{}) + productTableHtml());
+  }
+  async function saveProduct(){
+    const data = {
+      code: el('#pCode').value.trim(),
+      name: el('#pName').value.trim(),
+      category: el('#pCategory').value.trim(),
+      image: el('#pImage').value.trim(),
+      cost: Number(el('#pCost').value||0),
+      price: Number(el('#pPrice').value||0),
+      discount: Number(el('#pDiscount').value||0),
+      stock: Number(el('#pStock').value||0),
+    };
+    if (!data.code || !data.name) { toast('Kode & Nama produk wajib diisi', 'error'); return; }
+    try{
+      await apiCall('upsertProduct', { productData: data });
+      toast('Produk tersimpan', 'success');
+      await loadProducts();
+      renderProductEditModal();
+    }catch(err){ toast(err.message || String(err), 'error'); }
+  }
+
+  // ====== Penerimaan & Pengeluaran ======
+  function cashflowFormHtml(){
+    return `
+      <div class="field-grid">
+        <div class="field"><label>Tipe</label>
+          <select id="cfType"><option value="Penerimaan">Penerimaan</option><option value="Pengeluaran">Pengeluaran</option></select>
+        </div>
+        <div class="field"><label>Nominal</label><input type="number" id="cfAmount" min="1" step="1" placeholder="0"></div>
+      </div>
+      <div class="field"><label>Catatan</label><input type="text" id="cfNote" placeholder="Mis. Biaya listrik"></div>
+      <div class="modal-actions">
+        <button class="btn outline" id="cfCancel">Tutup</button>
+        <button class="btn" id="cfSave">Simpan</button>
+      </div>
+      <hr class="modal-divider">
+      <div class="modal-subtitle">Riwayat Hari Ini</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Waktu</th><th>Tipe</th><th>Nominal</th><th>Catatan</th></tr></thead>
+        <tbody id="cfHistoryBody"><tr><td colspan="4" class="t-center">Memuat...</td></tr></tbody>
+      </table></div>
+    `;
+  }
+  async function openCashflow(){
+    openModal('Penerimaan / Pengeluaran', cashflowFormHtml());
+    await refreshCashflowHistory();
+  }
+  async function refreshCashflowHistory(){
+    const body = document.getElementById('cfHistoryBody');
+    try{
+      const list = await apiCall('getCashFlowToday');
+      if (!document.getElementById('cfHistoryBody')) return;
+      document.getElementById('cfHistoryBody').innerHTML = list.length ? list.map(item=>`
+        <tr><td>${item.time}</td><td>${item.type}</td><td class="t-right">${rupiah(item.amount)}</td><td>${item.note}</td></tr>
+      `).join('') : `<tr><td colspan="4" class="t-center">Belum ada riwayat hari ini</td></tr>`;
+    }catch(err){
+      if (body) body.innerHTML = `<tr><td colspan="4" class="t-center">${err.message||err}</td></tr>`;
+    }
+  }
+  async function saveCashFlow(){
+    const type = el('#cfType').value;
+    const amount = Number(el('#cfAmount').value || 0);
+    const note = el('#cfNote').value || '';
+    if (amount <= 0) { toast('Nominal harus lebih dari 0', 'error'); return; }
+    if (!note) { toast('Catatan wajib diisi', 'error'); return; }
+    try{
+      const res = await apiCall('addCashFlow', { type, amount, note });
+      toast(`${res.type} ${rupiah(res.amount)} tercatat`, 'success');
+      el('#cfAmount').value=''; el('#cfNote').value='';
+      await refreshCashflowHistory();
+    }catch(err){ toast(err.message || String(err), 'error'); }
+  }
+
+  // ====== Laporan Kategori ======
+  function openCategoryReport(){
+    const today = new Date(); const y=today.getFullYear(), m=String(today.getMonth()+1).padStart(2,'0'), d=String(today.getDate()).padStart(2,'0');
+    const val = `${y}-${m}-${d}`;
+    openModal('Laporan Kategori', `
+      <div class="field-grid">
+        <div class="field"><label>Tanggal</label><input type="date" id="repDate" value="${val}"></div>
+        <div class="field" style="align-self:flex-end"><button class="btn" id="repLoad" style="width:100%">Terapkan</button></div>
+      </div>
+      <div id="repTable" class="table-wrap"></div>
+    `);
+    loadCategoryReport();
+  }
+  async function loadCategoryReport(){
+    const date = el('#repDate').value;
+    const wrap = el('#repTable');
+    wrap.innerHTML = `<p class="t-center muted">Memuat...</p>`;
+    try{
+      const rows = await apiCall('getCategoryReport', { date });
+      let html = `<table><thead><tr><th>Kategori</th><th>Penjualan</th><th>HPP</th><th>Laba</th></tr></thead><tbody>`;
+      if (!rows || !rows.length){
+        html += `<tr><td colspan="4" class="t-center">Tidak ada data</td></tr>`;
+      } else {
+        rows.forEach(r=>{ html += `<tr><td>${r.category}</td><td class="t-right">${rupiah(r.sales)}</td><td class="t-right">${rupiah(r.hpp)}</td><td class="t-right">${rupiah(r.profit)}</td></tr>`; });
+      }
+      html += `</tbody></table>`;
+      wrap.innerHTML = html;
+    }catch(err){ wrap.innerHTML = `<p class="t-center">${err.message||err}</p>`; }
+  }
+
+  // ====== Delegasi tunggal untuk semua interaksi di dalam modal ======
+  // Dipasang sekali saat load (bukan setiap modal dibuka) supaya listener
+  // tidak menumpuk dan menyebabkan aksi terkirim berkali-kali.
+  el('#modalBody').addEventListener('click', (e)=>{
+    const t = e.target;
+    const hit = sel => t.closest(sel);
+
+    if (hit('#pCancel')) { closeModal(); return; }
+    if (hit('.p-edit')) { renderProductEditModal(PRODUCTS.find(z=>z.code===hit('.p-edit').dataset.code)); return; }
+    if (hit('#pSave')) { runLocked(hit('#pSave'), saveProduct); return; }
+
+    if (hit('#siCancel')) { closeModal(); return; }
+    if (hit('#siSave')) { runLocked(hit('#siSave'), saveStockIn); return; }
+
+    if (hit('#cfCancel')) { closeModal(); return; }
+    if (hit('#cfSave')) { runLocked(hit('#cfSave'), saveCashFlow); return; }
+
+    if (hit('#repLoad')) { runLocked(hit('#repLoad'), loadCategoryReport); return; }
+
+    if (hit('.btn-reprint')) { openTransactionDetail(hit('.btn-reprint').dataset.id); return; }
+    if (hit('#printAgain')) {
+      if (LAST_TRX_DETAIL) printReceipt(LAST_TRX_DETAIL.id, LAST_TRX_DETAIL.items, LAST_TRX_DETAIL.total, LAST_TRX_DETAIL.paid, LAST_TRX_DETAIL.change, LAST_TRX_DETAIL.method);
+      return;
+    }
+
+    if (hit('#kaCancel')) { closeModal(); return; }
+    if (hit('#kaSave')) { runLocked(hit('#kaSave'), saveKasAwal); return; }
+
+    if (hit('#tkCancel')) { closeModal(); return; }
+    if (hit('#tkConfirm')) { runLocked(hit('#tkConfirm'), doTutupKas); return; }
+    if (hit('#tkClose')) { closeModal(); return; }
+    if (hit('#tkPrint')) { if (LAST_TUTUP) printClosingReceipt(LAST_TUTUP); return; }
+
+    if (hit('#skipPrintBtn')) { closeModal(); afterPaySuccess(); return; }
+    if (hit('#doPrintBtn')) {
+      if (LAST_PAY) printReceipt(LAST_PAY.id, LAST_PAY.items, LAST_PAY.total, LAST_PAY.bayar, LAST_PAY.change, LAST_PAY.method);
+      closeModal(); afterPaySuccess(); return;
+    }
+  });
+
+  // ====== Cetak Struk ======
+  function printReceipt(id, items, total, paid, change, method){
+    let html = '<pre style="font-family:monospace;line-height:1.25">';
+    html += 'Donat Danish\n0852-7667-3938\n';
+    html += nowStr() + '\n';
+    html += 'ID: ' + id + '\n';
+    html += 'Metode: ' + (method||'Tunai') + '\n';
+    html += '--------------------------\n';
+    items.forEach(it=>{
+      const sub = it.price_eff * it.qty;
+      html += `${it.name} x${it.qty}\n`;
+      if ((it.discount||0) > 0) {
+        html += `   Harga: ${rupiah(it.price)}   Diskon: ${rupiah(it.discount)}\n`;
+        html += `   -> ${rupiah(it.price_eff)}\n`;
+      } else {
+        html += `   Harga: ${rupiah(it.price_eff)}\n`;
+      }
+      html += `   Subtotal: ${rupiah(sub)}\n`;
+    });
+    html += '--------------------------\n';
+    html += `TOTAL     : ${rupiah(total)}\n`;
+    html += `BAYAR     : ${rupiah(paid||0)}\n`;
+    html += `KEMBALIAN : ${rupiah(change||0)}\n`;
+    html += '\nTerima kasih 🙏\n@donatdnishtakengon';
+    html += '</pre>';
+    const w = window.open('', 'struk', 'width=320,height=600');
+    w.document.write(html); w.document.close(); w.focus(); w.print();
+  }
+
+  function printClosingReceipt(data){
+    let html = '<pre style="font-family:monospace;line-height:1.25">';
+    html += 'Laporan Tutup Kas Harian\n';
+    html += 'Donat Danish\n';
+    html += nowStr() + '\n';
+    html += '--------------------------\n';
+    html += `Kas Awal          : ${rupiah(data.opening)}\n`;
+    html += `Penjualan Tunai   : ${rupiah(data.cashSales)}\n`;
+    html += `Penjualan Transfer: ${rupiah(data.transferSales)}\n`;
+    html += '--------------------------\n';
+    html += `Penerimaan Tunai  : ${rupiah(data.cashInflow)}\n`;
+    html += `Pengeluaran Tunai : ${rupiah(data.cashOutflow)}\n`;
+    html += '--------------------------\n';
+    html += `KAS AKHIR         : ${rupiah(data.closing)}\n`;
+    html += '\nLaporan terperinci di spreadsheet\n';
+    html += '</pre>';
+    const w = window.open('', 'tutup-kas', 'width=320,height=600');
+    w.document.write(html);
+    w.document.close();
+    w.focus();
+    w.print();
+  }
+
+  // ====== Init ======
+  loadProducts();
+</script>
+</body>
+</html>
